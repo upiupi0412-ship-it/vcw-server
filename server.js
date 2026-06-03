@@ -89,6 +89,17 @@ io.on("connection", (socket) => {
     });
   });
 
+  // ── チャット: 同じ部屋の他の全員に転送 ──────────────────────────────
+  socket.on("chat", ({ text, ts }) => {
+    if (!currentRoom || !currentUserId) return;
+    socket.to(currentRoom).emit("chat", {
+      userId: currentUserId,
+      userName: currentUserName,
+      text,
+      ts: ts || Date.now()
+    });
+  });
+
   // Disconnect / leave
   const handleLeave = () => {
     if (!currentRoom || !currentUserId) return;
